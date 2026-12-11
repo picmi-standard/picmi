@@ -684,6 +684,31 @@ def test_expression_parameters_are_collected():
     assert picmi.AnalyticDistribution(density_expression="n0\n*2", n0=1.).density_expression == "n0*2"
 
 
+def test_flux_momentum_expressions():
+    flux_kw = dict(flux="1e20", flux_normal_axis="z", surface_flux_position=0., flux_direction=1)
+    flux = picmi.AnalyticFluxDistribution(
+        **flux_kw,
+        momentum_expressions=["-x*u0/f", "-y*u0/f", "u0"],
+        momentum_spread_expressions=[1e5, "du", None],
+        u0=1e7, f=3.4, du=2e5,
+    )
+    assert flux.user_defined_kw == {"u0": 1e7, "f": 3.4, "du": 2e5}
+    assert flux.momentum_spread_expressions == ["100000.0", "du", None]
+    flux.momentum_expressions = ["0", "0", "u0"]
+    assert flux.momentum_expressions == ["0", "0", "u0"]
+    assert picmi.UniformFluxDistribution(**flux_kw).momentum_expressions == [None, None, None]
+
+    with pytest.raises(ValidationError):
+        picmi.AnalyticFluxDistribution(**flux_kw, momentum_expressions=["0", "1e7"])
+    with pytest.raises(ValidationError, match="gaussian_flux_momentum_distribution"):
+        picmi.AnalyticFluxDistribution(
+            **flux_kw, momentum_expressions=[None, None, "1e7"], gaussian_flux_momentum_distribution=True,
+        )
+    picmi.AnalyticFluxDistribution(
+        **flux_kw, momentum_expressions=[None, None, "1e7"], gaussian_flux_momentum_distribution=False,
+    )
+
+
 def test_expression_parameters_in_nested_expressions():
     class CodeExternalFields(picmistandard.PICMI_AppliedField, picmistandard.PICMI_ExpressionParameters):
         _expression_fields = ("fields",)

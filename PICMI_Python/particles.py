@@ -156,9 +156,11 @@ class PICMI_AnalyticFluxDistribution(PICMI_Distribution, PICMI_ExpressionParamet
     """
     Describes a flux of particles emitted from a plane
 
-    Parameters can be used in the flux expression, with their values given as keyword arguments.
+    Parameters can be used in the flux and momentum expressions, with their values given as keyword arguments.
     """
-    _expression_fields: ClassVar[tuple[str, ...]] = ("flux",)
+    _expression_fields: ClassVar[tuple[str, ...]] = (
+        "flux", "momentum_expressions", "momentum_spread_expressions"
+    )
 
     flux: Expression = Field(
         description="Analytic expression describing flux of particles [m^-2.s^-1]. Expression should be in terms of the position and time, written as 'x', 'y', 'z', and 't'."
@@ -196,6 +198,18 @@ class PICMI_AnalyticFluxDistribution(PICMI_Distribution, PICMI_ExpressionParamet
         max_length=3,
         description="Directed, average, proper velocity [m/s]"
     )
+    momentum_expressions: list[Expression | None] = Field(
+        default_factory=lambda: [None, None, None],
+        min_length=3,
+        max_length=3,
+        description="Analytic expressions describing the gamma*velocity of the injected particles for each axis [m/s]. Expressions should be in terms of the position, written as 'x', 'y', and 'z'. For any axis not supplied (set to None), directed_velocity will be used."
+    )
+    momentum_spread_expressions: list[Expression | None] = Field(
+        default_factory=lambda: [None, None, None],
+        min_length=3,
+        max_length=3,
+        description="Analytic expressions describing the gamma*velocity Gaussian thermal spread sigma of the injected particles for each axis [m/s]. Expressions should be in terms of the position, written as 'x', 'y', and 'z'. For any axis not supplied (set to None), zero will be used. The spread is Gaussian (not weighted by the velocity normal to the plane), so this cannot be combined with gaussian_flux_momentum_distribution."
+    )
     flux_tmin: float | None = Field(
         default=None,
         description="Time at which the flux injection will be turned on."
@@ -206,12 +220,23 @@ class PICMI_AnalyticFluxDistribution(PICMI_Distribution, PICMI_ExpressionParamet
     )
     gaussian_flux_momentum_distribution: bool | None = Field(
         default=None,
-        description="If True, the momentum distribution is v*Gaussian, in the direction normal to the plane. Otherwise, the momentum distribution is simply Gaussian."
+        description="If True, the momentum distribution is v*Gaussian, in the direction normal to the plane. Otherwise, the momentum distribution is simply Gaussian. Cannot be combined with momentum_expressions or momentum_spread_expressions."
     )
     user_defined_kw: dict = Field(
         default_factory=dict,
-        description="Constants referenced in the flux expression, collected from otherwise-unrecognized keyword arguments."
+        description="Constants referenced in the flux and momentum expressions, collected from otherwise-unrecognized keyword arguments."
     )
+
+    @model_validator(mode="after")
+    def _check_gaussian_flux_momentum_distribution(self) -> Self:
+        if self.gaussian_flux_momentum_distribution and any(
+            expression is not None
+            for expression in self.momentum_expressions + self.momentum_spread_expressions
+        ):
+            raise ValueError(
+                "gaussian_flux_momentum_distribution cannot be combined with momentum_expressions or momentum_spread_expressions"
+            )
+        return self
 
 PICMI_UniformFluxDistribution = PICMI_AnalyticFluxDistribution
 

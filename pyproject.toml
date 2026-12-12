@@ -35,7 +35,12 @@ Documentation = "https://picmi.readthedocs.io/en/latest"
 [tool.ruff.lint]
 # These rules are currently not followed by some files.
 # Shortening this list should be a future PR.
-ignore = ["E402", "F401","F403","F821"]
+ignore = [
+    "E402", "F401","F403","F821",
+    # Permanent: pydantic only lists None as an option in its error messages if it is
+    # part of the Literal, i.e., for Literal["a", "b", None] but not Literal["a", "b"] | None.
+    "PYI061",
+]
 
 [tool.ruff.lint.per-file-ignores]
 # the source directory is named PICMI_Python, but installed as picmistandard

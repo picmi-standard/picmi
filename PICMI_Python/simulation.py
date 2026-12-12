@@ -42,7 +42,7 @@ class PICMI_Simulation(_PICMIModel):
         default=None,
         description="Verbosity flag. A larger integer results in more verbose output"
     )
-    particle_shape: Literal["NGP", "linear", "quadratic", "cubic"] | int | None = Field(
+    particle_shape: Literal["NGP", "linear", "quadratic", "cubic", None] | int = Field(
         default="linear",
         description="Default particle shape for species added to this simulation. One of 'NGP', 'linear', 'quadratic', 'cubic', or the equivalent integer interpolation order."
     )

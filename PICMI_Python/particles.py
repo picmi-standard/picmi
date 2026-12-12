@@ -512,7 +512,7 @@ class PICMI_Species(_PICMIModel):
     density_scale: float | None = Field(
         default=None, description="A scale factor on the density given by the initial_distribution."
     )
-    particle_shape: Literal["NGP", "linear", "quadratic", "cubic"] | int | None = Field(
+    particle_shape: Literal["NGP", "linear", "quadratic", "cubic", None] | int = Field(
         default=None,
         description="Particle shape used for deposition and gather. If not specified, the value from the Simulation object will be used. Other values maybe specified that are code dependent.",
     )
@@ -535,7 +535,7 @@ PICMI_FieldIonization.model_rebuild(_types_namespace={"PICMI_Species": PICMI_Spe
 PICMI_Species.model_rebuild(force=True)
 
 
-_ParticleShape = Literal["NGP", "linear", "quadratic", "cubic"] | int
+_ParticleShape = Literal["NGP", "linear", "quadratic", "cubic", None] | int
 
 
 class PICMI_MultiSpecies(_PICMIModel):
@@ -588,7 +588,7 @@ class PICMI_MultiSpecies(_PICMIModel):
         frozen=True,
         description="Initial particle distribution, applied to all species"
     )
-    particle_shape: _ParticleShape | None = Field(
+    particle_shape: _ParticleShape = Field(
         default=None,
         frozen=True,
         description="Particle shape used for deposition and gather ('NGP', 'linear', 'quadratic', 'cubic'). If not specified, the value from the `Simulation` object will be used. Other values maybe specified that are code dependent."

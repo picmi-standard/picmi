@@ -231,7 +231,7 @@ class PICMI_AnalyticFluxDistribution(PICMI_Distribution, PICMI_ExpressionParamet
     def _check_gaussian_flux_momentum_distribution(self) -> Self:
         if self.gaussian_flux_momentum_distribution and any(
             expression is not None
-            for expression in self.momentum_expressions + self.momentum_spread_expressions
+            for expression in [*self.momentum_expressions, *self.momentum_spread_expressions]
         ):
             raise ValueError(
                 "gaussian_flux_momentum_distribution cannot be combined with momentum_expressions or momentum_spread_expressions"

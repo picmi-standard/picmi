@@ -685,7 +685,7 @@ def test_expression_parameters_are_collected():
 
 
 def test_flux_momentum_expressions():
-    flux_kw = dict(flux="1e20", flux_normal_axis="z", surface_flux_position=0., flux_direction=1)
+    flux_kw = {"flux": "1e20", "flux_normal_axis": "z", "surface_flux_position": 0., "flux_direction": 1}
     flux = picmi.AnalyticFluxDistribution(
         **flux_kw,
         momentum_expressions=["-x*u0/f", "-y*u0/f", "u0"],

@@ -1023,7 +1023,7 @@ class PICMI_ElectromagneticSolver(PICMI_Solver):
     methods_list: ClassVar[list[str]] = list(get_args(_ElectromagneticSolverMethod))
 
     grid: PICMI_AnyGrid = Field(description="Grid object for the diagnostic")
-    method: _ElectromagneticSolverMethod | None = Field(
+    method: Literal[_ElectromagneticSolverMethod, None] = Field(
         default=None,
         description="The advance method use to solve Maxwell's equations. The default method is code dependent.",
     )
@@ -1072,7 +1072,7 @@ class PICMI_ElectrostaticSolver(PICMI_Solver):
     methods_list: ClassVar[list[str]] = list(get_args(_ElectrostaticSolverMethod))
 
     grid: PICMI_AnyGrid = Field(description="Grid object for the diagnostic")
-    method: _ElectrostaticSolverMethod | None = Field(
+    method: Literal[_ElectrostaticSolverMethod, None] = Field(
         default=None, description="One of 'FFT', or 'Multigrid'"
     )
     required_precision: float | None = Field(
@@ -1096,7 +1096,7 @@ class PICMI_MagnetostaticSolver(PICMI_Solver):
     methods_list: ClassVar[list[str]] = list(get_args(_MagnetostaticSolverMethod))
 
     grid: PICMI_AnyGrid = Field(description="Grid object for the diagnostic")
-    method: _MagnetostaticSolverMethod | None = Field(
+    method: Literal[_MagnetostaticSolverMethod, None] = Field(
         default=None, description="One of 'FFT', or 'Multigrid'"
     )
 

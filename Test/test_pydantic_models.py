@@ -373,6 +373,17 @@ def test_pseudo_random_layout_requires_one_number_of_macroparticles():
     assert layout.n_macroparticles_per_cell == 2
 
 
+def test_pseudo_random_layout_accepts_non_integer_number_per_cell():
+    # e.g. the average number of macroparticles emitted per cell and per time step, for a flux distribution
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=0.25)
+    assert layout.n_macroparticles_per_cell == 0.25
+    # Integers stay integers
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=4)
+    assert isinstance(layout.n_macroparticles_per_cell, int)
+    with pytest.raises(ValidationError):
+        picmi.PseudoRandomLayout(n_macroparticles_per_cell=-0.5)
+
+
 def test_mutually_exclusive_chains_parent_checks():
     @picmistandard.base.with_mutually_exclusive("c", "d")
     class Twice(picmi.PseudoRandomLayout):

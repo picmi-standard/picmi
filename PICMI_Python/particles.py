@@ -451,9 +451,11 @@ class PICMI_PseudoRandomLayout(PICMI_Layout):
         default=None,
         description="Total number of macroparticles to load. Either this argument or n_macroparticles_per_cell should be supplied (not both)."
     )
-    n_macroparticles_per_cell: int | None = Field(ge=0,
+    n_macroparticles_per_cell: int | float | None = Field(ge=0,
         default=None,
-        description="Number of macroparticles to load per cell. Either this argument or n_macroparticles should be supplied (not both)."
+        description="Number of macroparticles to load per cell. Either this argument or n_macroparticles should be supplied (not both). "
+                    "With a flux distribution (e.g. PICMI_AnalyticFluxDistribution), this is the average number of macroparticles "
+                    "emitted per cell of the emitting surface and per time step, and can therefore be a non-integer (e.g. smaller than 1)."
     )
     seed: int | None = Field(
         default=None,

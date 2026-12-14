@@ -208,7 +208,7 @@ class PICMI_AnalyticFluxDistribution(PICMI_Distribution, PICMI_ExpressionParamet
         default_factory=lambda: [None, None, None],
         min_length=3,
         max_length=3,
-        description="Analytic expressions describing the gamma*velocity Gaussian thermal spread sigma of the injected particles for each axis [m/s]. Expressions should be in terms of the position, written as 'x', 'y', and 'z'. For any axis not supplied (set to None), zero will be used. The spread is Gaussian (not weighted by the velocity normal to the plane), so this cannot be combined with gaussian_flux_momentum_distribution."
+        description="Analytic expressions describing the gamma*velocity Gaussian thermal spread sigma of the injected particles for each axis [m/s]. Expressions should be in terms of the position, written as 'x', 'y', and 'z'. For any axis not supplied (set to None), zero will be used."
     )
     flux_tmin: float | None = Field(
         default=None,
@@ -220,23 +220,12 @@ class PICMI_AnalyticFluxDistribution(PICMI_Distribution, PICMI_ExpressionParamet
     )
     gaussian_flux_momentum_distribution: bool | None = Field(
         default=None,
-        description="If True, the momentum distribution is v*Gaussian, in the direction normal to the plane. Otherwise, the momentum distribution is simply Gaussian. Cannot be combined with momentum_expressions or momentum_spread_expressions."
+        description="If True, the momentum distribution is v*Gaussian, in the direction normal to the plane. Otherwise, the momentum distribution is simply Gaussian. The mean and spread of the Gaussian are given by directed_velocity and rms_velocity, or by momentum_expressions and momentum_spread_expressions when these are supplied."
     )
     user_defined_kw: dict = Field(
         default_factory=dict,
         description="Constants referenced in the flux and momentum expressions, collected from otherwise-unrecognized keyword arguments."
     )
-
-    @model_validator(mode="after")
-    def _check_gaussian_flux_momentum_distribution(self) -> Self:
-        if self.gaussian_flux_momentum_distribution and any(
-            expression is not None
-            for expression in [*self.momentum_expressions, *self.momentum_spread_expressions]
-        ):
-            raise ValueError(
-                "gaussian_flux_momentum_distribution cannot be combined with momentum_expressions or momentum_spread_expressions"
-            )
-        return self
 
 PICMI_UniformFluxDistribution = PICMI_AnalyticFluxDistribution
 

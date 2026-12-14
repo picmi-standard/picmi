@@ -380,8 +380,20 @@ def test_pseudo_random_layout_accepts_non_integer_number_per_cell():
     # Integers stay integers
     layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=4)
     assert isinstance(layout.n_macroparticles_per_cell, int)
+    # Also NumPy integers, which pydantic would otherwise convert to floats
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=np.int64(3))
+    assert layout.n_macroparticles_per_cell == 3
+    assert isinstance(layout.n_macroparticles_per_cell, int)
+    layout.n_macroparticles_per_cell = np.int32(5)
+    assert isinstance(layout.n_macroparticles_per_cell, int)
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=np.float64(0.5))
+    assert layout.n_macroparticles_per_cell == 0.5
     with pytest.raises(ValidationError):
         picmi.PseudoRandomLayout(n_macroparticles_per_cell=-0.5)
+    with pytest.raises(ValidationError):
+        picmi.PseudoRandomLayout(n_macroparticles_per_cell=math.inf)
+    with pytest.raises(ValidationError):
+        picmi.PseudoRandomLayout(n_macroparticles_per_cell=math.nan)
 
 
 def test_mutually_exclusive_chains_parent_checks():

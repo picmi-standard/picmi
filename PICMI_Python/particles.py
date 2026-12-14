@@ -453,6 +453,7 @@ class PICMI_PseudoRandomLayout(PICMI_Layout):
     )
     n_macroparticles_per_cell: int | float | None = Field(ge=0,
         default=None,
+        allow_inf_nan=False,
         description="Number of macroparticles to load per cell. Either this argument or n_macroparticles should be supplied (not both). "
                     "With a flux distribution (e.g. PICMI_AnalyticFluxDistribution), this is the average number of macroparticles "
                     "emitted per cell of the emitting surface and per time step, and can therefore be a non-integer (e.g. smaller than 1)."
@@ -465,6 +466,14 @@ class PICMI_PseudoRandomLayout(PICMI_Layout):
         default=None,
         description="Grid object specifying the grid to follow for n_macroparticles_per_cell. If not specified, the underlying grid of the code is used."
     )
+
+    @field_validator("n_macroparticles_per_cell", mode="before")
+    @classmethod
+    def _integers_as_int(cls, value):
+        # e.g., numpy.int64, which is no Python int, and which pydantic would otherwise convert to a float
+        if isinstance(value, numbers.Integral) and not isinstance(value, bool):
+            return int(value)
+        return value
 
 
 PICMI_AnyLayout = PICMI_GriddedLayout | PICMI_PseudoRandomLayout | PICMI_Layout

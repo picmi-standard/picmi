@@ -454,9 +454,11 @@ class PICMI_PseudoRandomLayout(PICMI_Layout):
     n_macroparticles_per_cell: int | float | None = Field(ge=0,
         default=None,
         allow_inf_nan=False,
-        description="Number of macroparticles to load per cell. Either this argument or n_macroparticles should be supplied (not both). "
-                    "With a flux distribution (e.g. PICMI_AnalyticFluxDistribution), this is the average number of macroparticles "
-                    "emitted per cell of the emitting surface and per time step, and can therefore be a non-integer (e.g. smaller than 1)."
+        description="Number of macroparticles to load per cell (or emitted per cell and per time step, in the case of a flux distribution, "
+                    "like PICMI_AnalyticFluxDistribution). Either this argument or n_macroparticles should be supplied (not both). "
+                    "This can be an int or a float. When it is a non-integer float, the number of macroparticles per cell "
+                    "(and per time step, as applicable) is stochastic, with its average equal to this value "
+                    "(e.g. 0.5 means that, on average, one cell out of two gets a macroparticle)."
     )
     seed: int | None = Field(
         default=None,
@@ -470,7 +472,9 @@ class PICMI_PseudoRandomLayout(PICMI_Layout):
     @field_validator("n_macroparticles_per_cell", mode="before")
     @classmethod
     def _integers_as_int(cls, value):
-        # e.g., numpy.int64, which is no Python int, and which pydantic would otherwise convert to a float
+        # e.g., numpy.int64, which is no Python int, and which pydantic would otherwise convert to a float.
+        # This runs before the field's own validation, so the converted value is still checked
+        # against the constraints of the Field (ge=0, allow_inf_nan=False).
         if isinstance(value, numbers.Integral) and not isinstance(value, bool):
             return int(value)
         return value

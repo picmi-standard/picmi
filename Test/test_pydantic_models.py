@@ -374,7 +374,7 @@ def test_pseudo_random_layout_requires_one_number_of_macroparticles():
 
 
 def test_pseudo_random_layout_accepts_non_integer_number_per_cell():
-    # e.g. the average number of macroparticles emitted per cell and per time step, for a flux distribution
+    # A non-integer value is the average number of macroparticles per cell (and per time step, for a flux distribution)
     layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=0.25)
     assert layout.n_macroparticles_per_cell == 0.25
     # Integers stay integers
@@ -390,6 +390,9 @@ def test_pseudo_random_layout_accepts_non_integer_number_per_cell():
     assert layout.n_macroparticles_per_cell == 0.5
     with pytest.raises(ValidationError):
         picmi.PseudoRandomLayout(n_macroparticles_per_cell=-0.5)
+    with pytest.raises(ValidationError):
+        # NumPy integers are converted to int before, not instead of, the check of ge=0
+        picmi.PseudoRandomLayout(n_macroparticles_per_cell=np.int64(-1))
     with pytest.raises(ValidationError):
         picmi.PseudoRandomLayout(n_macroparticles_per_cell=math.inf)
     with pytest.raises(ValidationError):

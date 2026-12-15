@@ -472,10 +472,15 @@ class PICMI_PseudoRandomLayout(PICMI_Layout):
     @field_validator("n_macroparticles_per_cell", mode="before")
     @classmethod
     def _integers_as_int(cls, value):
-        # e.g., numpy.int64, which is no Python int, and which pydantic would otherwise convert to a float.
+        # Integers (e.g., numpy.int64, which is no Python int, and which pydantic would otherwise
+        # convert to a float) and floats with an integer value (e.g., 42.0) are converted to int.
         # This runs before the field's own validation, so the converted value is still checked
         # against the constraints of the Field (ge=0, allow_inf_nan=False).
-        if isinstance(value, numbers.Integral) and not isinstance(value, bool):
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, numbers.Integral):
+            return int(value)
+        if isinstance(value, numbers.Real) and float(value).is_integer():
             return int(value)
         return value
 

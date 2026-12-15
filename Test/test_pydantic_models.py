@@ -388,6 +388,12 @@ def test_pseudo_random_layout_accepts_non_integer_number_per_cell():
     assert isinstance(layout.n_macroparticles_per_cell, int)
     layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=np.float64(0.5))
     assert layout.n_macroparticles_per_cell == 0.5
+    # Floats with an integer value are converted to int
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=42.0)
+    assert layout.n_macroparticles_per_cell == 42
+    assert isinstance(layout.n_macroparticles_per_cell, int)
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=np.float64(2.0))
+    assert isinstance(layout.n_macroparticles_per_cell, int)
     with pytest.raises(ValidationError):
         picmi.PseudoRandomLayout(n_macroparticles_per_cell=-0.5)
     with pytest.raises(ValidationError):

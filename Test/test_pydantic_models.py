@@ -373,6 +373,38 @@ def test_pseudo_random_layout_requires_one_number_of_macroparticles():
     assert layout.n_macroparticles_per_cell == 2
 
 
+def test_pseudo_random_layout_accepts_non_integer_number_per_cell():
+    # A non-integer value is the average number of macroparticles per cell (and per time step, for a flux distribution)
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=0.25)
+    assert layout.n_macroparticles_per_cell == 0.25
+    # Integers stay integers
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=4)
+    assert isinstance(layout.n_macroparticles_per_cell, int)
+    # Also NumPy integers, which pydantic would otherwise convert to floats
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=np.int64(3))
+    assert layout.n_macroparticles_per_cell == 3
+    assert isinstance(layout.n_macroparticles_per_cell, int)
+    layout.n_macroparticles_per_cell = np.int32(5)
+    assert isinstance(layout.n_macroparticles_per_cell, int)
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=np.float64(0.5))
+    assert layout.n_macroparticles_per_cell == 0.5
+    # Floats with an integer value are converted to int
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=42.0)
+    assert layout.n_macroparticles_per_cell == 42
+    assert isinstance(layout.n_macroparticles_per_cell, int)
+    layout = picmi.PseudoRandomLayout(n_macroparticles_per_cell=np.float64(2.0))
+    assert isinstance(layout.n_macroparticles_per_cell, int)
+    with pytest.raises(ValidationError):
+        picmi.PseudoRandomLayout(n_macroparticles_per_cell=-0.5)
+    with pytest.raises(ValidationError):
+        # NumPy integers are converted to int before, not instead of, the check of ge=0
+        picmi.PseudoRandomLayout(n_macroparticles_per_cell=np.int64(-1))
+    with pytest.raises(ValidationError):
+        picmi.PseudoRandomLayout(n_macroparticles_per_cell=math.inf)
+    with pytest.raises(ValidationError):
+        picmi.PseudoRandomLayout(n_macroparticles_per_cell=math.nan)
+
+
 def test_mutually_exclusive_chains_parent_checks():
     @picmistandard.base.with_mutually_exclusive("c", "d")
     class Twice(picmi.PseudoRandomLayout):

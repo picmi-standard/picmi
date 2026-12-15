@@ -465,9 +465,14 @@ class PICMI_PseudoRandomLayout(PICMI_Layout):
         default=None,
         description="Total number of macroparticles to load. Either this argument or n_macroparticles_per_cell should be supplied (not both)."
     )
-    n_macroparticles_per_cell: int | None = Field(ge=0,
+    n_macroparticles_per_cell: int | float | None = Field(ge=0,
         default=None,
-        description="Number of macroparticles to load per cell. Either this argument or n_macroparticles should be supplied (not both)."
+        allow_inf_nan=False,
+        description="Number of macroparticles to load per cell (or emitted per cell and per time step, in the case of a flux distribution, "
+                    "like PICMI_AnalyticFluxDistribution). Either this argument or n_macroparticles should be supplied (not both). "
+                    "This can be an int or a float. When it is a non-integer float, the number of macroparticles per cell "
+                    "(and per time step, as applicable) is stochastic, with its average equal to this value "
+                    "(e.g. 0.5 means that, on average, one cell out of two gets a macroparticle)."
     )
     seed: int | None = Field(
         default=None,
@@ -477,6 +482,21 @@ class PICMI_PseudoRandomLayout(PICMI_Layout):
         default=None,
         description="Grid object specifying the grid to follow for n_macroparticles_per_cell. If not specified, the underlying grid of the code is used."
     )
+
+    @field_validator("n_macroparticles_per_cell", mode="before")
+    @classmethod
+    def _integers_as_int(cls, value):
+        # Integers (e.g., numpy.int64, which is no Python int, and which pydantic would otherwise
+        # convert to a float) and floats with an integer value (e.g., 42.0) are converted to int.
+        # This runs before the field's own validation, so the converted value is still checked
+        # against the constraints of the Field (ge=0, allow_inf_nan=False).
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, numbers.Integral):
+            return int(value)
+        if isinstance(value, numbers.Real) and float(value).is_integer():
+            return int(value)
+        return value
 
 
 PICMI_AnyLayout = PICMI_GriddedLayout | PICMI_PseudoRandomLayout | PICMI_Layout
